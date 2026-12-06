@@ -31,6 +31,7 @@ neoForge {
             gameDirectory = project.file('run-client')
             if (System.getProperty('btb.debug')) {
                 systemProperty 'btb.debug', '1'
+                systemProperty 'btb.forcebend', System.getProperty('btb.forcebend', '0')
                 programArgument '--width'
                 programArgument '1280'
                 programArgument '--height'

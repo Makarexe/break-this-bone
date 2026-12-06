@@ -16,6 +16,8 @@ import java.util.function.Function;
  * Всё происходит в системе координат части тела (до её поворота), как у ванильной модели.
  */
 public final class CpmBend {
+    private static float FORCE = Float.parseFloat(System.getProperty("btb.forcebend", "0"));
+    private static int calls;
     private static Function<Vector3f, Vector3f> bend;
     private static final Matrix4f PART = new Matrix4f();
     private static final Matrix4f PART_INV = new Matrix4f();
@@ -26,16 +28,28 @@ public final class CpmBend {
     }
 
     /** vanilla — ванильная часть тела, из которой PlayerAnimationLibrary уже взял изгиб. */
-    public static void begin(Object vanilla, MatrixStack stack) {
+    public static void begin(Object vanilla, MatrixStack stack, boolean body) {
+        if (System.getProperty("btb.debug") != null && calls++ % 60 == 0) {
+            try {
+                FORCE = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-force.txt")).trim());
+            } catch (Exception ignored) {
+            }
+        }
         bend = null;
         if (!(vanilla instanceof BendableModelPart part)) {
             return;
         }
         BendableCube cube = part.bc$getCuboid(0);
+        if (cube != null && FORCE != 0 && !body) {
+            cube.applyBend(FORCE); // только для отладки: -Dbtb.forcebend=1.2
+        }
         if (cube == null || Math.abs(cube.getBend()) < 1.0E-4F) {
             return;
         }
         bend = BendUtil.getBend(cube);
+        if (System.getProperty("btb.debug") != null && calls % 60 == 1) {
+            System.out.println("BTBBEND part=" + (body ? "body" : "limb") + " bend=" + cube.getBend() + " pivot=" + cube.getBendPivot() + " dir=" + cube.getBendDirection() + " axis=" + cube.getBendX() + "," + cube.getBendY() + "," + cube.getBendZ());
+        }
         PART.setTransposed(stack.getLast().getMatrixArray());
         PART.invert(PART_INV);
     }
@@ -52,7 +66,9 @@ public final class CpmBend {
     public static void apply(float[] p) {
         TMP.set(p[0], p[1], p[2]);
         PART_INV.transformPosition(TMP);
+        TMP.mul(16.0F); // функция изгиба работает в пикселях модели
         Vector3f bent = bend.apply(TMP);
+        bent.mul(1.0F / 16.0F);
         PART.transformPosition(bent);
         p[0] = bent.x;
         p[1] = bent.y;

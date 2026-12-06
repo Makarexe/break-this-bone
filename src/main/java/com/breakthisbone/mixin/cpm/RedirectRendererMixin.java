@@ -4,6 +4,7 @@ import com.breakthisbone.cpm.CpmBend;
 import com.tom.cpl.math.MatrixStack;
 import com.tom.cpl.render.VBuffers;
 import com.tom.cpm.shared.model.RenderedCube;
+import com.tom.cpm.shared.model.PlayerModelParts;
 import com.tom.cpm.shared.model.RootModelElement;
 import com.tom.cpm.shared.model.render.ModelRenderManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,7 +23,8 @@ public interface RedirectRendererMixin {
     private void btb$begin(RenderedCube elem, MatrixStack stack, VBuffers buf, float r, float g, float b, float a,
                            boolean doRenderRoot, boolean doRenderElems, CallbackInfo ci) {
         if (elem instanceof RootModelElement) {
-            CpmBend.begin(((ModelRenderManager.RedirectRenderer<?>) this).getParent(), stack);
+            var self = (ModelRenderManager.RedirectRenderer<?>) this;
+            CpmBend.begin(self.getParent(), stack, self.getPart() == PlayerModelParts.BODY);
         }
     }
 

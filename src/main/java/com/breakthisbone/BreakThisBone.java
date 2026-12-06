@@ -16,6 +16,9 @@ public final class BreakThisBone {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public BreakThisBone() {
+        if (System.getProperty("btb.debug") != null) {
+            com.breakthisbone.debug.BtbDebug.init();
+        }
         LOGGER.info("CPM bending {}", BtbMixinPlugin.cpmBendingAvailable() ? "enabled" : "disabled (needs cpm, player_animation_library, bendable_cuboids)");
     }
 }

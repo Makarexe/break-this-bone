@@ -1,23 +1,21 @@
 plugins {
     id 'java-library'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.78'
+    id 'net.neoforged.moddev' version '2.0.149'
 }
 
-version = mod_version
+version = "${mod_version}+${minecraft_version}"
 group = mod_group_id
 
 base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     mavenCentral()
-    // playerAnimator + bendy-lib (их внутри себя несёт Emotecraft 2.4.x для 1.21.1)
-    maven { url = 'https://maven.kosmx.dev/' }
-    maven { url = 'https://maven.theillusivec4.top/' }
+    maven { url = 'https://repo.redlance.org/public' }
     maven {
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
@@ -27,15 +25,17 @@ repositories {
 neoForge {
     version = project.neo_version
 
-    parchment {
-        mappingsVersion = "2024.11.17"
-        minecraftVersion = "1.21.1"
-    }
-
     runs {
         client {
             client()
             gameDirectory = project.file('run-client')
+            if (System.getProperty('btb.debug')) {
+                systemProperty 'btb.debug', '1'
+                programArgument '--width'
+                programArgument '1280'
+                programArgument '--height'
+                programArgument '720'
+            }
         }
     }
 
@@ -46,16 +46,18 @@ neoForge {
     }
 }
 
-dependencies {
-    compileOnly "dev.kosmx.player-anim:player-animation-lib-forge:${player_anim_version}"
-    compileOnly "io.github.kosmx.bendy-lib:bendy-lib-forge:${bendylib_version}"
-    compileOnly("maven.modrinth:figura:${figura_modrinth_version}") { transitive = false }
-    compileOnly "maven.modrinth:weavers-paradise:${weavers_paradise_version}"
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
 
-    // Для runClient: положите в run-mods/ jar-ы нужных модов из своей сборки
-    // (Emotecraft, playerAnimator, Figura, Weaver's Paradise + VortyLib + Curios).
-    // Любой из них можно убрать — BTB просто выключит соответствующую интеграцию.
+dependencies {
+    compileOnly("com.zigythebird.playeranim:PlayerAnimationLibCommon:${player_anim_version}") { transitive = false }
+    compileOnly("com.zigythebird.playeranim:PlayerAnimationLibNeo:${player_anim_version}") { transitive = false }
+    compileOnly("maven.modrinth:bendable-cuboids:${bendable_cuboids_id}") { transitive = false }
+    compileOnly("maven.modrinth:custom-player-models:${cpm_id}") { transitive = false }
+
+    // Для runClient: Emotecraft тянет playerAnimator, рядом BendableCuboids и CPM.
+    runtimeOnly("maven.modrinth:emotecraft:${emotecraft_id}") { transitive = false }
+    runtimeOnly("maven.modrinth:player-animation-library:${player_anim_mod_id}") { transitive = false }
+    runtimeOnly("maven.modrinth:bendable-cuboids:${bendable_cuboids_id}") { transitive = false }
+    runtimeOnly("maven.modrinth:custom-player-models:${cpm_id}") { transitive = false }
     runtimeOnly fileTree(dir: 'run-mods', include: '*.jar')
 }
 

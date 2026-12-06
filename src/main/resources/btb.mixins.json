@@ -2,18 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.breakthisbone.mixin",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "com.breakthisbone.BtbMixinPlugin",
-  "compatibilityLevel": "JAVA_21",
   "client": [
-    "figura.ImmediateAvatarRendererMixin",
-    "weavers.LivingEntityRendererMixin",
-    "weavers.ClothingLayerMixin",
-    "weavers.ClothingCurioRendererMixin",
-    "weavers.UpperWearModelMixin",
-    "weavers.HandWarmersModelMixin",
-    "weavers.PantsModelMixin",
-    "weavers.ThighHighsModelMixin",
-    "weavers.UpperwearModelRendererMixin"
+    "cpm.QuadMeshMixin",
+    "cpm.RedirectRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

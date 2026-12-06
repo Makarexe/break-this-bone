@@ -20,3 +20,6 @@ Thumbs.db
 
 # Моды для локального тестового запуска (runClient), в git не кладём
 run-mods/
+run-client/
+build/
+.gradle/

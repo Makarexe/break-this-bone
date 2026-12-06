@@ -28,31 +28,23 @@ displayTest = "IGNORE_ALL_VERSION"
     ordering = "NONE"
     side = "BOTH"
 
-# Всё остальное необязательно: интеграция включается, только если мод стоит в сборке
-# (см. BtbMixinPlugin). ordering = AFTER — чтобы наши миксины ложились поверх их.
+# Всё остальное необязательно: интеграция включается, только если мод стоит в сборке (см. BtbMixinPlugin).
 [[dependencies."${mod_id}"]]
-    modId = "playeranimator"
+    modId = "cpm"
     type = "optional"
     versionRange = "*"
     ordering = "AFTER"
     side = "CLIENT"
 
 [[dependencies."${mod_id}"]]
-    modId = "emotecraft"
+    modId = "player_animation_library"
     type = "optional"
     versionRange = "*"
     ordering = "AFTER"
     side = "CLIENT"
 
 [[dependencies."${mod_id}"]]
-    modId = "figura"
-    type = "optional"
-    versionRange = "*"
-    ordering = "AFTER"
-    side = "CLIENT"
-
-[[dependencies."${mod_id}"]]
-    modId = "weaversparadise"
+    modId = "bendable_cuboids"
     type = "optional"
     versionRange = "*"
     ordering = "AFTER"

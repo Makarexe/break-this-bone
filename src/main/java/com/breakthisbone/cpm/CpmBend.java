@@ -28,7 +28,8 @@ public final class CpmBend {
     }
 
     /** vanilla — ванильная часть тела, из которой PlayerAnimationLibrary уже взял изгиб. */
-    public static void begin(Object vanilla, MatrixStack stack, boolean body) {
+    public static void begin(Object vanilla, MatrixStack stack, Object model, String boneName) {
+        boolean body = "torso".equals(boneName);
         if (System.getProperty("btb.debug") != null && calls++ % 60 == 0) {
             try {
                 FORCE = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-force.txt")).trim());
@@ -40,6 +41,10 @@ public final class CpmBend {
             return;
         }
         BendableCube cube = part.bc$getCuboid(0);
+        Float animBend = palBend(model, boneName);
+        if (cube != null && animBend != null) {
+            cube.applyBend(animBend);
+        }
         if (cube != null && FORCE != 0 && !body) {
             cube.applyBend(FORCE); // только для отладки: -Dbtb.forcebend=1.2
         }
@@ -47,9 +52,6 @@ public final class CpmBend {
             return;
         }
         bend = BendUtil.getBend(cube);
-        if (System.getProperty("btb.debug") != null && calls % 60 == 1) {
-            System.out.println("BTBBEND part=" + (body ? "body" : "limb") + " bend=" + cube.getBend() + " pivot=" + cube.getBendPivot() + " dir=" + cube.getBendDirection() + " axis=" + cube.getBendX() + "," + cube.getBendY() + "," + cube.getBendZ());
-        }
         PART.setTransposed(stack.getLast().getMatrixArray());
         PART.invert(PART_INV);
     }
@@ -89,5 +91,39 @@ public final class CpmBend {
             n[1] = TMP2.y;
             n[2] = TMP2.z;
         }
+    }
+
+    /** Изгиб, который PlayerAnimationLibrary записал в свою «кость» модели игрока (поле pal$имя). null — не нашли. */
+    private static Float palBend(Object model, String boneName) {
+        if (model == null || boneName == null) {
+            return null;
+        }
+        try {
+            java.lang.reflect.Field f = null;
+            for (Class<?> c = model.getClass(); c != null && f == null; c = c.getSuperclass()) {
+                try {
+                    f = c.getDeclaredField("pal$" + boneName);
+                } catch (NoSuchFieldException ignored) {
+                }
+            }
+            if (f == null) {
+                return null;
+            }
+            f.setAccessible(true);
+            Object bone = f.get(model);
+            return bone == null ? null : bone.getClass().getField("bend").getFloat(bone);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    public static String boneName(Object part) {
+        if (part == com.tom.cpm.shared.model.PlayerModelParts.HEAD) return "head";
+        if (part == com.tom.cpm.shared.model.PlayerModelParts.BODY) return "torso";
+        if (part == com.tom.cpm.shared.model.PlayerModelParts.LEFT_ARM) return "leftArm";
+        if (part == com.tom.cpm.shared.model.PlayerModelParts.RIGHT_ARM) return "rightArm";
+        if (part == com.tom.cpm.shared.model.PlayerModelParts.LEFT_LEG) return "leftLeg";
+        if (part == com.tom.cpm.shared.model.PlayerModelParts.RIGHT_LEG) return "rightLeg";
+        return null;
     }
 }

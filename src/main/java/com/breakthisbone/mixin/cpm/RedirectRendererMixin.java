@@ -24,7 +24,7 @@ public interface RedirectRendererMixin {
                            boolean doRenderRoot, boolean doRenderElems, CallbackInfo ci) {
         if (elem instanceof RootModelElement) {
             var self = (ModelRenderManager.RedirectRenderer<?>) this;
-            CpmBend.begin(self.getParent(), stack, self.getPart() == PlayerModelParts.BODY);
+            CpmBend.begin(self.getParent(), stack, self.getHolder().model, CpmBend.boneName(self.getPart()));
         }
     }
 
@@ -36,4 +36,5 @@ public interface RedirectRendererMixin {
             CpmBend.end();
         }
     }
+
 }

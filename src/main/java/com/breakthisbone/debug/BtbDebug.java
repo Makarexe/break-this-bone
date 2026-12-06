@@ -58,6 +58,7 @@ public final class BtbDebug {
         applied = true;
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.options.fov().set(30);
+        playEmote(System.getProperty("btb.emote", "Mystery"));
         if (mc.getSingleplayerServer() != null) {
             mc.getSingleplayerServer().execute(() -> {
                 var sp = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
@@ -65,6 +66,32 @@ public final class BtbDebug {
                 sp.getAbilities().flying = true;
                 sp.onUpdateAbilities();
             });
+        }
+    }
+
+    /** Ищет эмоцию Emotecraft по куску имени и играет её (через рефлексию, чтобы не тянуть API в компиляцию). */
+    private static void playEmote(String part) {
+        try {
+            Class<?> api = Class.forName("io.github.kosmx.emotes.api.events.client.ClientEmoteAPI");
+            var list = (java.util.Collection<?>) api.getMethod("clientEmoteList").invoke(null);
+            System.out.println("BTBEMOTE loaded=" + list.size());
+            for (Object anim : list) {
+                String text = String.valueOf(anim);
+                Object name = null;
+                try {
+                    Object data = anim.getClass().getMethod("data").invoke(anim);
+                    name = data.getClass().getMethod("name").invoke(data);
+                } catch (Exception ignored) {
+                }
+                if (String.valueOf(name).contains(part) || text.contains(part)) {
+                    System.out.println("BTBEMOTE playing " + name);
+                    api.getMethod("playEmote", Class.forName("com.zigythebird.playeranimcore.animation.Animation")).invoke(null, anim);
+                    return;
+                }
+            }
+            System.out.println("BTBEMOTE not found: " + part);
+        } catch (Throwable t) {
+            t.printStackTrace();
         }
     }
 }

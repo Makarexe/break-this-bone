@@ -17,6 +17,7 @@ public final class BtbDebug {
     private static boolean applied;
     private static int ticks;
     private static float offset = 90.0F;
+    private static float pitch = 35.0F;
 
     private BtbDebug() {
     }
@@ -42,14 +43,24 @@ public final class BtbDebug {
             if (ticks % 20 == 0) {
                 try {
                     offset = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-yaw.txt")).trim());
+                    pitch = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-pitch.txt")).trim());
                 } catch (Exception ignored) {
                 }
             }
+            mc.player.setXRot(pitch);
             float yaw = mc.player.getYRot() + offset; // тело под углом к камере; значение читается из btb-yaw.txt
             mc.player.yBodyRot = yaw;
             mc.player.yHeadRot = yaw;
             mc.player.yHeadRotO = yaw;
             mc.player.yBodyRotO = yaw;
+            if (ticks == 1500) {
+                try {
+                    Class.forName("io.github.kosmx.emotes.api.events.client.ClientEmoteAPI").getMethod("stopEmote").invoke(null);
+                    System.out.println("BTBEMOTE stopped");
+                } catch (Throwable t) {
+                    t.printStackTrace();
+                }
+            }
             return;
         }
         if (ticks < 100) {

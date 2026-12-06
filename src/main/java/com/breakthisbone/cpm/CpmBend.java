@@ -18,6 +18,7 @@ import java.util.function.Function;
 public final class CpmBend {
     private static float FORCE = Float.parseFloat(System.getProperty("btb.forcebend", "0"));
     private static int calls;
+    private static final java.util.Map<Object, Boolean> ACTIVE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static Function<Vector3f, Vector3f> bend;
     private static final Matrix4f PART = new Matrix4f();
     private static final Matrix4f PART_INV = new Matrix4f();
@@ -37,11 +38,14 @@ public final class CpmBend {
             }
         }
         bend = null;
+        if (FORCE == -99F) {
+            return; // только для отладки: изгиб выключен (btb-force.txt = -99)
+        }
         if (!(vanilla instanceof BendableModelPart part)) {
             return;
         }
         BendableCube cube = part.bc$getCuboid(0);
-        Float animBend = palBend(model, boneName);
+        Float animBend = Boolean.TRUE.equals(ACTIVE.get(model)) ? palBend(model, boneName) : Float.valueOf(0F);
         if (cube != null && animBend != null) {
             cube.applyBend(animBend);
         }
@@ -125,5 +129,16 @@ public final class CpmBend {
         if (part == com.tom.cpm.shared.model.PlayerModelParts.LEFT_LEG) return "leftLeg";
         if (part == com.tom.cpm.shared.model.PlayerModelParts.RIGHT_LEG) return "rightLeg";
         return null;
+    }
+
+    /** Вызывается из setupAnim модели игрока: идёт ли сейчас анимация PlayerAnimationLibrary. */
+    public static void setActive(Object model, Object state) {
+        boolean active = false;
+        try {
+            Object manager = state.getClass().getMethod("playerAnimLib$getAnimManager").invoke(state);
+            active = manager != null && (Boolean) manager.getClass().getMethod("isActive").invoke(manager);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+        ACTIVE.put(model, active);
     }
 }

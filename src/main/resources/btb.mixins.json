@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "com.breakthisbone.BtbMixinPlugin",
   "client": [
+    "cpm.PlayerModelActiveMixin",
     "cpm.QuadMeshMixin",
     "cpm.RedirectRendererMixin"
   ],

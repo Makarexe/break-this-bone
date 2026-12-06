@@ -32,6 +32,7 @@ neoForge {
             if (System.getProperty('btb.debug')) {
                 systemProperty 'btb.debug', '1'
                 systemProperty 'btb.forcebend', System.getProperty('btb.forcebend', '0')
+                systemProperty 'btb.emote', System.getProperty('btb.emote', 'Mystery')
                 programArgument '--width'
                 programArgument '1280'
                 programArgument '--height'

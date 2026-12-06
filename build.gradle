@@ -29,6 +29,9 @@ neoForge {
         client {
             client()
             gameDirectory = project.file('run-client')
+            if (System.getProperty('btb.forcebend')) {
+                systemProperty 'btb.forcebend', System.getProperty('btb.forcebend')
+            }
             if (System.getProperty('btb.debug')) {
                 systemProperty 'btb.debug', '1'
                 systemProperty 'btb.forcebend', System.getProperty('btb.forcebend', '0')

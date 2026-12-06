@@ -18,12 +18,21 @@ public final class BtbDebug {
     private static int ticks;
     private static float offset = 90.0F;
     private static float pitch = 35.0F;
+    private static String emote = "";
+    private static float distance = 6.0F;
 
     private BtbDebug() {
     }
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
+        // поворачиваем только отрисовку тела: камера остаётся сзади, а игрок виден под углом offset
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent.class, e -> {
+            if (applied) e.setDistance(distance);
+        });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, e -> {
+            if (applied) e.getRenderState().bodyRot += offset;
+        });
     }
 
     private static void tick() {
@@ -44,16 +53,15 @@ public final class BtbDebug {
                 try {
                     offset = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-yaw.txt")).trim());
                     pitch = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-pitch.txt")).trim());
+                    try { distance = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-dist.txt")).trim()); } catch (Exception ignored) { }
+                    try { com.breakthisbone.cpm.CpmBend.debugForce = Float.parseFloat(java.nio.file.Files.readString(java.nio.file.Path.of("btb-force.txt")).trim()); } catch (Exception ignored) { }
+                    String em = java.nio.file.Files.readString(java.nio.file.Path.of("btb-emote.txt")).trim();
+                    if (!em.equals(emote)) { emote = em; playEmote(em); }
                 } catch (Exception ignored) {
                 }
             }
             mc.player.setXRot(pitch);
-            float yaw = mc.player.getYRot() + offset; // тело под углом к камере; значение читается из btb-yaw.txt
-            mc.player.yBodyRot = yaw;
-            mc.player.yHeadRot = yaw;
-            mc.player.yHeadRotO = yaw;
-            mc.player.yBodyRotO = yaw;
-            if (ticks == 1500) {
+            if (ticks == 15000) {
                 try {
                     Class.forName("io.github.kosmx.emotes.api.events.client.ClientEmoteAPI").getMethod("stopEmote").invoke(null);
                     System.out.println("BTBEMOTE stopped");
